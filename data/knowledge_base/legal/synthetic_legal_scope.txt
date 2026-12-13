@@ -1,0 +1,39 @@
+
+DOCUMENT TITLE: Synthetic Legal Scope and Governance Notes
+DOCUMENT ID: SYN-LEGAL-001
+CATEGORY: legal
+VERSION: 1.0
+PUBLICATION DATE: 2026-12-12
+SOURCE TYPE: Fictional training material
+AUTHORITY: None - not a legal source
+
+PURPOSE
+This fictional document is included only to test the SOP pipeline's
+document ingestion, retrieval, metadata, and citation functions.
+
+SCOPE AND LIMITATIONS
+1. This document does not state or interpret any law.
+2. It must not be cited as legal authority.
+3. The institution must identify and verify applicable legislation,
+   regulations, official government notifications, and institutional
+   obligations independently.
+4. Legal requirements must be reviewed by an appropriately qualified
+   institutional authority before inclusion in an operational SOP.
+
+PRIVACY AND CONFIDENTIALITY
+1. Student information must be handled according to verified applicable
+   requirements and approved institutional policy.
+2. Access to sensitive records should be restricted to authorized roles.
+3. Information sharing must follow a documented, approved process.
+4. This synthetic document does not define legal exceptions to
+   confidentiality or mandatory reporting obligations.
+
+GOVERNANCE AND APPROVAL
+1. The institution should identify the office responsible for reviewing
+   the SOP for legal and regulatory compliance.
+2. The SOP should record its approving authority, version, effective
+   date, review date, and change history.
+3. Unverified legal statements must be marked for review rather than
+   presented as established requirements.
+
+END OF SYNTHETIC DOCUMENT

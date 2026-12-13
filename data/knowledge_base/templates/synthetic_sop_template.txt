@@ -1,0 +1,63 @@
+
+DOCUMENT TITLE: Synthetic SOP Chapter Structure Template
+DOCUMENT ID: SYN-TPL-001
+CATEGORY: templates
+VERSION: 1.0
+PUBLICATION DATE: 2026-12-12
+SOURCE TYPE: Fictional document template
+
+CHAPTER STRUCTURE
+
+1. CHAPTER IDENTIFICATION
+   - Chapter ID
+   - Chapter title
+   - Version
+   - Status (Draft / Under Review / Approved)
+   - Owner
+   - Last reviewed date
+
+2. OBJECTIVE
+   State the purpose of the chapter and the process it describes.
+
+3. SCOPE
+   Identify the people, offices, activities, and situations covered.
+
+4. ROLES AND RESPONSIBILITIES
+   Identify the responsible role for each activity and handoff.
+
+5. PROCEDURE
+   Describe the process in numbered, unambiguous steps.
+   Each step should identify:
+   - Responsible role
+   - Required action
+   - Required record or output
+   - Next responsible role, if applicable
+
+6. DOCUMENTATION
+   Identify the approved record, required fields, access restrictions,
+   and record owner.
+
+7. EXCEPTIONS AND UNRESOLVED GAPS
+   Identify missing information, unverified contacts, unresolved
+   dependencies, and items requiring institutional review.
+   Do not invent missing procedures.
+
+8. REFERENCES
+   List only source identifiers actually retrieved and used.
+   Do not invent titles, URLs, publication dates, page numbers, or
+   regulatory requirements.
+
+9. APPROVAL
+   Identify the human reviewer, approving authority, decision, date,
+   and comments.
+
+QUALITY REQUIREMENTS
+- Use consistent terminology across chapters.
+- Use clear headings and numbered procedures.
+- Avoid ambiguous role assignments.
+- Identify dependencies on other chapters.
+- Separate verified source facts from institutional decisions.
+- Mark draft content clearly.
+- Do not present generated text as approved policy.
+
+END OF SYNTHETIC TEMPLATE

@@ -1,0 +1,66 @@
+
+DOCUMENT TITLE: Fictional College Mental Wellness Framework
+DOCUMENT ID: SYN-INST-001
+CATEGORY: institutional
+VERSION: 1.0
+PUBLICATION DATE: 2026-12-12
+SOURCE TYPE: Fictional institutional example
+AUTHORITY: None - not an approved college policy
+
+PURPOSE
+This fictional framework represents a sample engineering college structure
+for testing the SOP pipeline. All office names and responsibilities are
+illustrative.
+
+ILLUSTRATIVE ROLES
+1. Student Support Coordinator:
+   Receives referrals and coordinates the institution's support process.
+
+2. Faculty Point of Contact:
+   Communicates a concern to the designated institutional contact using
+   the approved reporting channel.
+
+3. Student Affairs Office:
+   Coordinates institutional records and administrative follow-up.
+
+4. Qualified External Service Provider:
+   Provides services within its professional scope under its own
+   procedures and applicable requirements.
+
+5. Institutional Review Committee:
+   Reviews the SOP, records proposed changes, and routes them for approval.
+
+CRISIS RESPONSE GOVERNANCE
+1. The institution must define its own verified escalation pathway.
+2. The SOP must identify the responsible role at each handoff.
+3. Staff must use only institutionally verified emergency contacts and
+   service arrangements.
+4. If the escalation pathway or responsible contact is missing or
+   unverified, the SOP must flag the gap for human resolution.
+5. An AI system must not independently assess, diagnose, triage, or make
+   clinical decisions.
+
+REFERRAL DIRECTORY REQUIREMENTS
+The institution should maintain a controlled directory containing:
+- Service or office name
+- Service description
+- Responsible institutional owner
+- Verified contact details
+- Availability or operating hours
+- Date last verified
+- Person or role responsible for future verification
+
+INCIDENT RECORD REQUIREMENTS
+The institution should define an approved record format containing:
+- Internal incident reference
+- Date and time recorded
+- Staff role submitting the record
+- Factual description of the concern
+- Actions and referrals recorded
+- Responsible follow-up role
+- Record access classification
+- Review or closure status
+
+Only fictional information may be used in development and testing.
+
+END OF SYNTHETIC DOCUMENT

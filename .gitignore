@@ -1,0 +1,63 @@
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Python virtual environments
+# ==========================================
+venv/
+.venv/
+env/
+
+# ==========================================
+# Python cache
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==========================================
+# Test and coverage files
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# IDE settings
+# ==========================================
+.vscode/
+.idea/
+
+# ==========================================
+# Runtime output and logs
+# ==========================================
+output/
+logs/
+
+# ==========================================
+# ChromaDB persistent databases
+# ==========================================
+chroma_db/
+tests/.chroma_test_db/
+tests/.retriever_test_db/
+tests/.real_embedding_test_db/
+tests/.knowledge_base_indexer_db/
+tests/.sop_pipeline_e2e_db/
+tests/.all_chapters_e2e_db/
+# ==========================================
+# Operating system files
+# ==========================================
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Build and distribution files
+# ==========================================
+build/
+dist/
+*.egg-info/

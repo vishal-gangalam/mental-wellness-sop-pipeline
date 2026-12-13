@@ -1,0 +1,51 @@
+
+DOCUMENT TITLE: Synthetic Student Wellness Principles
+DOCUMENT ID: SYN-PH-001
+CATEGORY: public_health
+VERSION: 1.0
+PUBLICATION DATE: 2026-12-12
+SOURCE TYPE: Fictional training material
+AUTHORITY: None - not public-health guidance
+
+PURPOSE
+This fictional document provides non-clinical wellness concepts for
+testing evidence retrieval and SOP drafting.
+
+GENERAL PRINCIPLES
+1. Student wellbeing should be approached with dignity, respect, and
+   non-discrimination.
+2. Students should be able to access clearly communicated support
+   channels.
+3. Staff should respond calmly and respectfully when a student expresses
+   distress.
+4. Staff should avoid stigmatizing language, assumptions, and labels.
+5. A student should not be pressured to disclose personal information
+   to people who do not have an authorized role.
+
+RECOGNITION AND COMMUNICATION
+1. Staff may document observable concerns and the student's own words.
+2. Staff must not diagnose a mental health condition.
+3. Staff should not interpret a single behavior as proof of a particular
+   condition or level of risk.
+4. Concerns should be referred through the institution's verified
+   support and escalation arrangements.
+5. The SOP must identify who is authorized to receive and act on referrals.
+
+SUPPORT AND FOLLOW-UP
+1. The institution should maintain a current directory of approved
+   support services.
+2. The directory should identify service names, responsible offices,
+   contact methods, operating hours, and verification dates.
+3. Follow-up responsibilities should be assigned to named institutional
+   roles rather than left ambiguous.
+4. The institution should document whether an agreed follow-up occurred.
+5. This document does not prescribe clinical treatment or emergency
+   intervention.
+
+TRAINING AND AWARENESS
+1. Staff should receive role-appropriate training on the institution's
+   approved reporting and referral process.
+2. Training materials should explain role boundaries and confidentiality.
+3. Awareness material should use accessible and non-stigmatizing language.
+
+END OF SYNTHETIC DOCUMENT
