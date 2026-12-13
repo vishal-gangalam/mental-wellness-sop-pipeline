@@ -1,1 +1,8 @@
 rank-bm25==0.2.2
+chromadb
+sentence-transformers
+PyMuPDF
+pydantic
+python-dotenv
+groq
+pytest
