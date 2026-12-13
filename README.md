@@ -1,30 +1,34 @@
 # Mental Wellness SOP Pipeline
 
-An AI-assisted, multi-agent pipeline for generating, reviewing, scoring, and managing Standard Operating Procedure (SOP) chapters for mental wellness crisis response in engineering colleges.
+An AI-assisted, multi-agent pipeline for drafting, reviewing, scoring, and managing Standard Operating Procedure (SOP) chapters for mental wellness crisis response in engineering colleges.
 
-The system uses Retrieval-Augmented Generation (RAG), configurable LLM providers, structured chapter planning, safety validation, audit scoring, checkpointing, and mandatory human approval.
+The system combines Retrieval-Augmented Generation (RAG), configurable LLM providers, hybrid evidence retrieval, structured chapter planning, safety validation, audit scoring, checkpointing, and mandatory human approval.
 
-> **Important:** This project is an SOP drafting and documentation support system. It does not diagnose individuals, prescribe treatment, make autonomous clinical decisions, or authorize publication without human approval. Synthetic data is used for development and testing.
+> **Important:** This is an SOP drafting and documentation support system. It does not diagnose individuals, prescribe treatment, make autonomous clinical decisions, or authorize publication without human approval. Synthetic data is used for development and testing. Generated content must be reviewed by qualified human professionals before institutional use.
 
 ## 1. Project Objectives
 
-- Generate structured SOP chapters using a predefined ten-chapter catalog.
+- Generate structured SOP drafts using a predefined ten-chapter catalog.
 - Retrieve supporting evidence from a local knowledge base.
 - Use specialized agents for research, planning, generation, review, scoring, and approval.
-- Validate citations and safety requirements.
-- Maintain execution checkpoints and support pipeline resumption.
+- Validate citations against retrieved evidence.
+- Apply safety checks and weighted audit scoring.
+- Maintain execution records and checkpoints to support recovery.
 - Require documented human approval before exporting final SOP documents.
+- Produce chapter-wise drafts and consolidated audit reports for submission and review.
 
 ## 2. Technology Stack
 
 | Component | Technology |
 |---|---|
-| Language | Python 3.12 |
+| Programming language | Python 3.12 |
 | LLM provider | Groq API |
 | Testing provider | Deterministic Mock Provider |
 | Embeddings | Sentence Transformers |
-| Embedding model | all-MiniLM-L6-v2 |
+| Embedding model | `all-MiniLM-L6-v2` |
 | Vector database | ChromaDB |
+| Semantic retrieval | ChromaDB |
+| Keyword retrieval | BM25 (`rank-bm25`) |
 | Document processing | PyMuPDF |
 | Data validation | Pydantic |
 | Environment configuration | python-dotenv |
@@ -49,20 +53,38 @@ Each chapter has a defined objective, key contents, sequence, dependencies, and 
 
 ## 4. System Architecture
 
-The project is organized into modular components:
+The application follows a modular, multi-agent architecture.
 
-- `agents/` – Research, planning, generation, review, scoring, and human approval agents.
-- `audit/` – Safety validation, execution storage, and checkpoint management.
-- `config/` – Application configuration and environment settings.
-- `data/` – Knowledge base documents and synthetic scenarios.
-- `exporters/` – Approved SOP export functionality.
-- `ingestion/` – PDF/TXT loading, text cleaning, chunking, and metadata creation.
-- `models/` – Structured schemas and enumerations.
-- `pipeline/` – Chapter catalog and pipeline orchestration.
-- `providers/` – Mock and Groq LLM implementations.
-- `rag/` – Embeddings, ChromaDB, indexing, retrieval, and citation validation.
-- `tests/` – Unit, integration, and end-to-end tests.
-- `main.py` – Command-line entry point.
+### Processing workflow
+
+1. **Document ingestion:** Load supported PDF and TXT documents.
+2. **Text processing:** Clean, split, and enrich documents with metadata.
+3. **Embedding and indexing:** Generate embeddings and store document chunks in ChromaDB.
+4. **Evidence retrieval:** Retrieve relevant evidence using semantic and BM25 keyword search, with Reciprocal Rank Fusion (RRF).
+5. **Research:** Collect chapter-specific evidence.
+6. **Planning:** Create a structured chapter plan.
+7. **Generation:** Generate a chapter draft using the selected LLM provider.
+8. **Review:** Review generated content and identify issues.
+9. **Scoring and safety validation:** Evaluate the draft and identify hard safety failures.
+10. **Human approval:** Record an authorized human review decision.
+11. **Export:** Export consolidated SOP documents only when all required approvals are valid.
+
+### Main project directories
+
+| Directory | Responsibility |
+|---|---|
+| `agents/` | Research, planning, generation, review, scoring, and approval agents |
+| `audit/` | Safety validation, execution storage, and checkpoint management |
+| `config/` | Application configuration and environment settings |
+| `data/` | Knowledge base documents and synthetic scenarios |
+| `exporters/` | Approved SOP export and submission reporting |
+| `ingestion/` | PDF/TXT loading, cleaning, chunking, and metadata creation |
+| `models/` | Structured schemas and enumerations |
+| `pipeline/` | Chapter catalog and pipeline orchestration |
+| `providers/` | Mock and Groq LLM implementations |
+| `rag/` | Embeddings, ChromaDB, indexing, retrieval, and evidence handling |
+| `tests/` | Unit, integration, and end-to-end tests |
+| `main.py` | Command-line entry point |
 
 ## 5. Installation
 
@@ -70,24 +92,25 @@ The project is organized into modular components:
 
 - Python 3.12
 - Git
-- A Groq API key (only required when using the Groq provider)
+- Internet connection for installing dependencies and downloading the embedding model
+- Groq API key only when using the Groq provider
 
-### Set up the environment
+### Create and activate a virtual environment
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### Install dependencies
 
 ```powershell
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Configure environment variables
 
-Copy `.env.example` to `.env` and configure the required values.
+Copy `.env.example` to `.env` and configure the values locally.
 
 Example:
 
@@ -97,11 +120,11 @@ GROQ_API_KEY=
 GROQ_MODEL=openai/gpt-oss-120b
 ```
 
-For Groq execution, provide your own API key locally.
+The Mock Provider does not require an API key. For Groq execution, provide your own key in the local `.env` file.
 
-**Security:** Never commit `.env` or expose API keys in source code, logs, screenshots, or public repositories.
+**Security:** Never commit `.env` or expose API keys in source code, logs, screenshots, or public repositories. The `.gitignore` file excludes `.env`.
 
-## 6. Knowledge Base
+## 6. Knowledge Base and RAG
 
 The knowledge base is organized into four categories:
 
@@ -119,11 +142,31 @@ Supported document formats:
 - PDF
 - TXT
 
-Documents are processed through the ingestion pipeline, divided into text chunks, enriched with metadata, embedded, and indexed in ChromaDB.
+Documents pass through the ingestion pipeline, where text is extracted, cleaned, chunked, and enriched with metadata before being embedded and indexed in ChromaDB.
 
-Retrieved evidence is supplied to the relevant agents to support grounded chapter generation.
+### Retrieval approach
+
+The retriever combines:
+
+- Semantic similarity search using sentence-transformer embeddings.
+- Keyword retrieval using BM25.
+- Reciprocal Rank Fusion to combine retrieval rankings.
+- Optional category filtering.
+- Evidence metadata and citation ID validation.
+
+The default retrieval setting is five evidence chunks per research query.
+
+Retrieved evidence is supplied to the relevant agents to support grounded chapter generation. Generated citation IDs are checked against the evidence retrieved for the chapter.
+
+**Evidence limitation:** Retrieval quality depends on the documents supplied. Synthetic or example documents are not authoritative legal, medical, or institutional sources.
 
 ## 7. Running the Pipeline
+
+### View available commands
+
+```powershell
+python main.py --help
+```
 
 ### Run using the Mock Provider
 
@@ -131,7 +174,7 @@ Retrieved evidence is supplied to the relevant agents to support grounded chapte
 python main.py generate --provider mock
 ```
 
-The Mock Provider allows deterministic testing without an API key.
+The Mock Provider produces deterministic outputs and allows the pipeline to run without an API key.
 
 ### Run using Groq
 
@@ -139,41 +182,51 @@ The Mock Provider allows deterministic testing without an API key.
 python main.py generate --provider groq
 ```
 
-### Generate one chapter
+This requires a valid Groq API key configured locally.
+
+### Generate a specific chapter
 
 ```powershell
 python main.py generate --provider mock --chapter CH-01
 ```
 
-### Resume a previous execution
+### Specify input and output directories
+
+```powershell
+python main.py generate --provider mock --input data\knowledge_base --output output\demo
+```
+
+### Resume a previous full execution
 
 ```powershell
 python main.py generate --provider mock --resume
 ```
 
-### View available arguments
+Resume is intended for full pipeline executions using the saved checkpoint. Single-chapter execution cannot be combined with `--resume`.
 
-```powershell
-python main.py --help
-```
+### CLI implementation notes
 
-**Current limitation:** Standalone `audit` mode is not implemented. Chapter review and scoring currently take place as part of the generation pipeline.
+- The `generate` command runs chapter research, planning, generation, review, scoring, and safety validation.
+- Standalone `audit` mode is not implemented; selecting it raises an explicit error.
+- The `both` option currently follows the generation execution path; it should not be interpreted as a separately implemented standalone audit workflow.
+- Chapter review and scoring currently take place during pipeline execution.
 
-## 8. Human Approval and Export
+## 8. Scoring and Safety Validation
 
-The pipeline does not automatically approve or publish generated SOP chapters.
+Each generated chapter is evaluated using a weighted 100-point rubric.
 
-Each chapter passes through:
+| Evaluation criterion | Maximum points |
+|---|---:|
+| Completeness | 20 |
+| Accuracy and source reliability | 20 |
+| Safety and crisis guidelines | 25 |
+| Structure and clarity | 10 |
+| Citations and evidence | 10 |
+| Consistency | 10 |
+| Documentation and audit records | 5 |
+| **Total** | **100** |
 
-1. Research and evidence retrieval.
-2. Chapter planning.
-3. Content generation.
-4. Review.
-5. Scoring and safety validation.
-6. Human approval or rejection.
-7. Export authorization.
-
-The scoring system uses a weighted 100-point rubric.
+### Audit decisions
 
 | Score | Decision |
 |---|---|
@@ -181,24 +234,68 @@ The scoring system uses a weighted 100-point rubric.
 | 70–84 | Requires revision |
 | Below 70 | Rejected |
 
-Hard safety failures override the numerical score.
+Hard safety failures override the numerical score. Examples include personal-data exposure, dangerous or unsupported instructions, missing critical escalation requirements, fabricated citations, and autonomous clinical decision-making.
 
-Even an eligible chapter requires an authorized human reviewer before export.
+A score of 85 or above does not automatically approve a chapter. An authorized human reviewer must still approve it.
 
-## 9. Checkpointing and Recovery
+## 9. Human Approval and Export
+
+The pipeline separates AI-generated drafts from approved institutional documents.
+
+The workflow is:
+
+1. Generate and review chapter drafts.
+2. Evaluate each chapter using the scoring and safety components.
+3. Record a human approval or rejection decision.
+4. Verify export authorization.
+5. Export the consolidated SOP only when all required chapter approvals are valid.
+
+The `SOPExporter` enforces approval checks and does not bypass them.
+
+### Generate the submission package
+
+After a pipeline execution, the submission reporter can create chapter-wise Markdown drafts and consolidated audit reports.
+
+Example:
+
+```powershell
+python -m exporters.submission_reporter --input output\final_demo_verified\chapter_executions --output output\submission
+```
+
+The input directory must contain the chapter execution JSON files from the relevant run.
+
+Expected output:
+
+```text
+output/
+└── submission/
+    ├── README.md
+    ├── chapters/
+    │   ├── CH-01.md
+    │   ├── CH-02.md
+    │   ├── ...
+    │   └── CH-10.md
+    └── reports/
+        ├── consolidated_audit_report.md
+        └── audit_summary.json
+```
+
+This package contains draft chapters and audit information. It is not equivalent to a human-approved, publishable SOP.
+
+## 10. Checkpointing and Recovery
 
 The pipeline supports:
 
 - Execution snapshots.
 - SHA-256 input and configuration hashes.
 - Checkpoint persistence.
-- Chapter-level execution recovery.
+- Chapter-level execution records.
 - Resuming previously completed chapters.
-- Persisting human approval decisions.
+- Persistence of human approval decisions.
 
-These mechanisms help prevent completed work and reviewer decisions from being lost during interrupted executions.
+These mechanisms help preserve completed work and reviewer decisions during interrupted executions.
 
-## 10. Testing
+## 11. Testing
 
 Run the complete test suite:
 
@@ -206,34 +303,64 @@ Run the complete test suite:
 pytest -v
 ```
 
-Run a particular test module:
+Run a specific test module:
 
 ```powershell
-pytest -v tests/test_sop_pipeline.py
+pytest -v tests/test_research_agent.py
 ```
 
-The current implementation has passed **149 automated tests**.
+The latest recorded full test run completed with:
 
-## 11. Safety and Limitations
+**179 tests passed, 1 warning.**
 
-- Synthetic data only.
-- No autonomous clinical decisions.
-- Human approval is mandatory.
-- Unsupported or fabricated citations must be rejected.
-- Safety hard failures override scoring.
-- Generated content must not be treated as institutionally approved policy until reviewed and authorized.
-- Knowledge-base evidence quality depends on the documents supplied.
+The warning was related to an upstream pytest/AnyIO deprecation notice and did not cause test failures.
 
-## 12. Project Status
+Test coverage includes document ingestion, RAG setup and retrieval, agents, safety validation, scoring, approval, checkpointing, execution storage, exporters, and CLI integration.
 
-The current implementation includes document ingestion, RAG indexing and retrieval, agent orchestration, chapter generation, review, scoring, safety checks, human approval, export controls, checkpointing, and CLI integration.
+## 12. Current Demonstration Status
 
-Further development areas include advanced retrieval strategies, regeneration workflows, context-budget management, and expanded documentation.
+The verified demonstration run used the deterministic Mock Provider and the local synthetic knowledge base.
+
+Recorded results:
+
+- Ten chapter drafts generated.
+- Average audit score: 70.0.
+- Chapter decision: `REQUIRES_REVISION`.
+- Human approval: `PENDING`.
+- Export authorization: not granted.
+- Final SOP publication: not performed.
+
+These results are intentional and demonstrate that the pipeline does not treat mock-generated content as automatically approved institutional guidance.
+
+## 13. Safety, Scope, and Limitations
+
+- Synthetic data is used for development and demonstration.
+- The system does not diagnose, prescribe treatment, or make clinical decisions.
+- Generated content is not a substitute for qualified professional judgment.
+- Legal, public-health, and institutional claims must be checked against current authoritative sources.
+- Human review and approval are mandatory before institutional use.
+- Fabricated or unsupported citations must not be accepted.
+- Safety hard failures override numerical scores.
+- The Mock Provider is for deterministic development and testing, not professional evaluation.
+- The current CLI does not implement standalone audit mode.
+
+## 14. Future Development
+
+Potential improvements include:
+
+- A separately implemented standalone audit workflow.
+- More advanced source authority and freshness verification.
+- Improved clinical and procedural safety evaluation by qualified reviewers.
+- More extensive context-budget and truncation management.
+- Controlled chapter regeneration and revision workflows.
+- Expanded reporting and reviewer interfaces.
 
 ---
 
 **Project:** Mental Wellness SOP Pipeline  
 **Version:** 1.0.0  
-**Language:** Python  
+**Language:** Python 3.12  
 **Execution:** Command Line Interface  
-**Approval Model:** Mandatory Human Review
+**Architecture:** Multi-Agent RAG Pipeline  
+**Approval Model:** Mandatory Human Review  
+**Development Data:** Synthetic

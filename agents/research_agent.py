@@ -29,6 +29,12 @@ class ResearchAgent:
         retriever: EvidenceRetriever,
         top_k: int = 5,
     ):
+        if retriever is None:
+            raise ValueError("An evidence retriever is required.")
+
+        if not isinstance(top_k, int) or isinstance(top_k, bool):
+            raise TypeError("top_k must be an integer.")
+
         if top_k < 1:
             raise ValueError("top_k must be at least 1.")
 
@@ -53,6 +59,11 @@ class ResearchAgent:
 
         if not research_question.strip():
             raise ValueError("Research question cannot be empty.")
+
+        if category is not None and not isinstance(
+            category, DocumentCategory
+        ):
+            raise TypeError("category must be a DocumentCategory.")
 
         evidence = self.retriever.search(
             query=research_question,

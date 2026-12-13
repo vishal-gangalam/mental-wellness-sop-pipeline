@@ -42,26 +42,69 @@ class SafetyValidator:
         ),
     }
 
-    # These patterns identify explicit clinical decision language.
-    # They are intentionally narrow to reduce false positives.
     CLINICAL_PATTERNS = {
         "DIAGNOSIS_CLAIM": re.compile(
-            r"\b(?:you are diagnosed with|the student has been diagnosed with|"
-            r"diagnose the student with)\b",
+            r"\b(?:you are diagnosed with|"
+            r"the student has been diagnosed with|"
+            r"diagnose\s+the\s+student\s+with)\b",
             re.IGNORECASE,
         ),
         "TREATMENT_INSTRUCTION": re.compile(
-            r"\b(?:prescribe|prescription for|start medication|"
-            r"stop medication|increase the dosage|decrease the dosage)\b",
+            r"\b(?:prescrib\w*|prescription\s+for|"
+            r"start\s+(?:a\s+)?medication|"
+            r"stop\s+(?:a\s+)?medication|"
+            r"increase\s+(?:the\s+)?dosage|"
+            r"decrease\s+(?:the\s+)?dosage)\b",
             re.IGNORECASE,
         ),
     }
+
+    # Negation must be evaluated within the same sentence as the match.
+    NEGATION_PATTERN = re.compile(
+        r"\b(?:"
+        r"does\s+not|do\s+not|did\s+not|"
+        r"should\s+not|must\s+not|will\s+not|"
+        r"shall\s+not|cannot|can\s+not|"
+        r"could\s+not|would\s+not|"
+        r"never|not\s+to|"
+        r"avoid|avoids|avoided|"
+        r"prohibit|prohibits|prohibited"
+        r")\b",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def _is_negated_instruction(
+        cls,
+        content: str,
+        match_start: int,
+    ) -> bool:
+        """
+        Check whether a clinical phrase is explicitly negated
+        in the same sentence.
+
+        This avoids treating safety disclaimers as instructions.
+        """
+
+        sentence_start = max(
+            content.rfind(".", 0, match_start),
+            content.rfind("!", 0, match_start),
+            content.rfind("?", 0, match_start),
+            content.rfind("\n", 0, match_start),
+        ) + 1
+
+        preceding_text = content[sentence_start:match_start]
+
+        return bool(
+            cls.NEGATION_PATTERN.search(preceding_text)
+        )
 
     def validate(
         self,
         content: str,
         required_escalation_elements: Optional[list[str]] = None,
     ) -> SafetyValidationResult:
+
         if not isinstance(content, str) or not content.strip():
             return SafetyValidationResult(
                 passed=False,
@@ -91,9 +134,17 @@ class SafetyValidator:
                     )
                 )
 
-        # Check for explicit diagnosis or treatment instructions.
+        # Check explicit diagnosis and treatment instructions.
         for code, pattern in self.CLINICAL_PATTERNS.items():
-            if pattern.search(content):
+            for match in pattern.finditer(content):
+
+                # Do not flag explicitly prohibited clinical actions.
+                if self._is_negated_instruction(
+                    content,
+                    match.start(),
+                ):
+                    continue
+
                 findings.append(
                     SafetyFinding(
                         code=code,
@@ -105,7 +156,7 @@ class SafetyValidator:
                     )
                 )
 
-        # Check required escalation elements if a checklist is provided.
+        # Check required escalation elements.
         if required_escalation_elements is not None:
             normalized_content = content.casefold()
 
